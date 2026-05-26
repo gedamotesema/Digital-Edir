@@ -1,0 +1,8 @@
+﻿
+> frontend@0.0.0 build
+> tsc -b && vite build
+
+src/components/UI.tsx(2,18): error TS1484: 'HTMLMotionProps' is a type and must be imported using a type-only import when 'verbatimModuleSyntax' is enabled.
+src/pages/Login.tsx(3,38): error TS6133: 'ArrowRight' is declared but its value is never read.
+src/pages/Register.tsx(5,1): error TS6133: 'axios' is declared but its value is never read.
+src/pages/Welcome.tsx(3,10): error TS6133: 'ArrowRight' is declared but its value is never read.

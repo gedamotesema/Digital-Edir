@@ -1,0 +1,13 @@
+import { Request, Response, NextFunction } from 'express';
+
+export const ErrorHandler = (err: any, req: Request, res: Response, _next: NextFunction) => {
+  console.error(`[Error] ${req.method} ${req.path}:`, err);
+
+  const status = err.status || 500;
+  const message = err.message || 'Internal Server Error';
+
+  res.status(status).json({
+    error: message,
+    stack: process.env.NODE_ENV === 'development' ? err.stack : undefined,
+  });
+};

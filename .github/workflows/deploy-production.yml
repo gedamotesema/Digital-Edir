@@ -1,0 +1,166 @@
+# ============================================
+# PRODUCTION DEPLOYMENT PIPELINE
+# ============================================
+# Triggers: GitHub Release published
+# Purpose: Deploy to production with approval gates
+# ============================================
+
+name: Deploy to Production
+
+on:
+  release:
+    types: [published]
+
+env:
+  AWS_REGION: us-east-1
+  S3_BUCKET: edir-platform-production-frontend
+  CLOUDFRONT_DISTRIBUTION_ID: ${{ secrets.PROD_CLOUDFRONT_ID }}
+  EC2_HOST: ${{ secrets.PROD_EC2_HOST }}
+  EC2_USER: ubuntu
+
+jobs:
+  # ============================================
+  # PRE-DEPLOYMENT VALIDATION
+  # ============================================
+  validate:
+    name: Pre-Deployment Validation
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Verify Release Tag
+        run: |
+          if [[ ! ${{ github.ref }} =~ ^refs/tags/v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Invalid release tag format. Expected: vX.Y.Z"
+            exit 1
+          fi
+          echo "Release tag validated: ${{ github.ref }}"
+
+      - name: Check Staging Health
+        run: |
+          curl -f https://api-staging.edirplatform.com/health || exit 1
+          echo "Staging environment is healthy"
+
+  # ============================================
+  # APPROVAL GATE
+  # ============================================
+  approval:
+    name: Production Approval
+    runs-on: ubuntu-latest
+    needs: validate
+    environment: production
+    timeout-minutes: 1440
+
+    steps:
+      - name: Approval Granted
+        run: echo "Production deployment approved by ${{ github.actor }}"
+
+  # ============================================
+  # FRONTEND DEPLOYMENT
+  # ============================================
+  deploy-frontend:
+    name: Deploy Frontend to Production
+    runs-on: ubuntu-latest
+    needs: approval
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Build Frontend
+        working-directory: ./frontend
+        run: |
+          npm ci
+          npm run build
+        env:
+          VITE_API_URL: https://api.edirplatform.com/api/v1
+          VITE_APP_NAME: Edir Platform
+          VITE_ENABLE_MOCKS: false
+
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Deploy to S3
+        run: |
+          aws s3 sync ./frontend/dist/ s3://${{ env.S3_BUCKET }}/ \
+            --delete \
+            --cache-control "max-age=31536000,immutable" \
+            --exclude "index.html"
+
+          aws s3 cp ./frontend/dist/index.html s3://${{ env.S3_BUCKET }}/index.html \
+            --cache-control "no-cache, no-store, must-revalidate"
+
+      - name: Invalidate CloudFront Cache
+        run: |
+          aws cloudfront create-invalidation \
+            --distribution-id ${{ env.CLOUDFRONT_DISTRIBUTION_ID }} \
+            --paths "/index.html" "/assets/*"
+
+      - name: Verify Deployment
+        run: |
+          sleep 30
+          curl -f https://app.edirplatform.com/health || exit 1
+          echo "Production frontend verified"
+
+  # ============================================
+  # BACKEND DEPLOYMENT
+  # ============================================
+  deploy-backend:
+    name: Deploy Backend to Production
+    runs-on: ubuntu-latest
+    needs: [approval, deploy-frontend]
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Build Backend
+        working-directory: ./backend
+        run: |
+          npm ci
+          npm run build
+
+      - name: Configure SSH
+        uses: webfactory/ssh-agent@v0.9.0
+        with:
+          ssh-private-key: ${{ secrets.PROD_EC2_SSH_KEY }}
+
+      - name: Deploy to EC2
+        run: |
+          rsync -avz --delete \
+            ./backend/dist/ \
+            ./backend/package.json \
+            ./backend/package-lock.json \
+            ./backend/ecosystem.config.js \
+            ${{ env.EC2_USER }}@${{ env.EC2_HOST }}:/var/www/edir-platform/
+
+          ssh ${{ env.EC2_USER }}@${{ env.EC2_HOST }} '
+            cd /var/www/edir-platform
+            npm ci --production
+            pm2 reload ecosystem.config.js --update-env || pm2 start ecosystem.config.js
+          '
+
+      - name: Smoke Tests
+        run: |
+          sleep 15
+          curl -f https://api.edirplatform.com/health
+          echo "Production smoke tests passed"

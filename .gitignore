@@ -1,0 +1,88 @@
+# ============================================
+# EDIR PLATFORM - GITIGNORE
+# ============================================
+
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Production builds
+dist/
+build/
+*.tsbuildinfo
+
+# TypeScript compiled declaration files (in src/)
+src/**/*.d.ts
+src/**/*.d.ts.map
+src/**/*.js.map
+backend/src/**/*.d.ts
+backend/src/**/*.d.ts.map
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+.env.production
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+lerna-debug.log*
+.pnpm-debug.log*
+backend.log
+frontend.log
+restart.log
+server.log
+
+# Testing
+coverage/
+.nyc_output/
+playwright-report/
+test-results/
+test-results.json
+test-results.txt
+test_output.txt
+test-api.cjs
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Terraform
+*.tfstate
+*.tfstate.*
+.terraform/
+.terraform.lock.hcl
+*.tfvars
+
+# Docker
+.dockerignore
+
+# Local development
+*.local
+certs/
+backups/
+
+# Misc
+*.pem
+*.key
+*.cert
+.cache
+.temp
+.tmp
