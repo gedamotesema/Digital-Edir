@@ -77,7 +77,7 @@ export class MemberRepository {
       email: member.email,
       status: member.status,
       edirId: member.edirId,
-      registrationDate: member.registrationDate,
+      joinDate: member.joinDate,
       photoUrl: member.photoUrl,
       address: member.address,
       emergencyContact: member.emergencyContact,

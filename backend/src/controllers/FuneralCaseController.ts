@@ -76,8 +76,9 @@ export class FuneralCaseController {
     try {
       const { amount, description, paymentMethod } = req.body;
       const funeralCase = await this.funeralCaseService.disburseFunds(
-        req.params.id as string, 
-        amount, 
+        req.params.id as string,
+        req.user!.edirId,
+        amount,
         description,
         paymentMethod
       );

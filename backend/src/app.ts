@@ -94,7 +94,7 @@ const authService = new AuthService(userRepository, edirRepository, memberReposi
 const memberService = new MemberService(memberRepository, contributionRepository);
 const notificationService = new NotificationService();
 const contributionService = new ContributionService(contributionRepository, notificationService, funeralCaseRepository);
-const funeralCaseService = new FuneralCaseService(funeralCaseRepository, contributionRepository);
+const funeralCaseService = new FuneralCaseService(funeralCaseRepository, memberRepository, contributionRepository);
 const attendanceService = new AttendanceService(attendanceRepository);
 const reportingService = new ReportingService(contributionRepository, funeralCaseRepository);
 
