@@ -2,6 +2,7 @@ export enum MemberStatus {
   ACTIVE = 'ACTIVE',
   INACTIVE = 'INACTIVE',
   SUSPENDED = 'SUSPENDED',
+  PENDING = 'PENDING',
 }
 
 export interface Dependent {
@@ -21,13 +22,14 @@ export class Member {
     public email: string,
     public status: MemberStatus,
     public edirId: string,
-    public registrationDate: Date,
+    public joinDate: Date,
     public photoUrl?: string,
     public address?: string,
     public emergencyContact?: string,
     public dependents: Dependent[] = [],
     public readonly createdAt?: Date,
-    public updatedAt?: Date
+    public updatedAt?: Date,
+    public monthlyContribution: number = 100
   ) {}
 
   public getFullName(): string {
@@ -36,6 +38,17 @@ export class Member {
 
   public isActive(): boolean {
     return this.status === MemberStatus.ACTIVE;
+  }
+
+  public canReceiveAid(): boolean {
+    return this.status === MemberStatus.ACTIVE || (this.status as unknown as string) === 'ACTIVE';
+  }
+
+  public calculateTotalContributions(): number {
+    const monthsSinceJoin = Math.floor(
+      (new Date().getTime() - this.joinDate.getTime()) / (1000 * 60 * 60 * 24 * 30)
+    );
+    return Math.max(100, monthsSinceJoin * 100);
   }
 
   public toJSON() {
@@ -47,13 +60,14 @@ export class Member {
       email: this.email,
       status: this.status,
       edirId: this.edirId,
-      registrationDate: this.registrationDate,
+      joinDate: this.joinDate,
       photoUrl: this.photoUrl,
       address: this.address,
       emergencyContact: this.emergencyContact,
       dependents: this.dependents,
       createdAt: this.createdAt,
       updatedAt: this.updatedAt,
+      monthlyContribution: this.monthlyContribution,
     };
   }
 }

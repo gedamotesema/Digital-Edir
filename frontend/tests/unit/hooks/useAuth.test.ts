@@ -1,14 +1,22 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { renderHook, act, waitFor } from '@testing-library/react';
 import { useAuth } from '../../../src/hooks/useAuth';
+import apiClient from '../../../src/api/client';
 
 // Mock the API client
-vi.mock('../../../src/api/client', () => ({
-  default: {
-    post: vi.fn(),
-    get: vi.fn(),
-  },
-}));
+vi.mock('../../../src/api/client', () => {
+  return {
+    default: {
+      post: vi.fn(),
+      get: vi.fn(),
+      defaults: {
+        headers: {
+          common: {},
+        },
+      },
+    },
+  };
+});
 
 describe('useAuth Hook', () => {
   beforeEach(() => {
@@ -34,8 +42,7 @@ describe('useAuth Hook', () => {
       lastName: 'User',
     };
 
-    const { post } = await import('../../../src/api/client');
-    (post as any).mockResolvedValue({
+    (apiClient.post as any).mockResolvedValue({
       data: {
         user: mockUser,
         token: 'test-token',
@@ -55,8 +62,7 @@ describe('useAuth Hook', () => {
   it('should handle login error', async () => {
     const { result } = renderHook(() => useAuth());
 
-    const { post } = await import('../../../src/api/client');
-    (post as any).mockRejectedValue({
+    (apiClient.post as any).mockRejectedValue({
       response: { data: { error: 'Invalid credentials' } },
     });
 
@@ -77,8 +83,7 @@ describe('useAuth Hook', () => {
     
     // First login
     const mockUser = { id: 'user-id', email: 'test@example.com' };
-    const { post } = await import('../../../src/api/client');
-    (post as any).mockResolvedValue({
+    (apiClient.post as any).mockResolvedValue({
       data: { user: mockUser, token: 'test-token' },
     });
 
@@ -100,8 +105,7 @@ describe('useAuth Hook', () => {
     const mockUser = { id: 'user-id', email: 'test@example.com' };
     (localStorage.getItem as any).mockReturnValue('test-token');
 
-    const { get } = await import('../../../src/api/client');
-    (get as any).mockResolvedValue({
+    (apiClient.get as any).mockResolvedValue({
       data: { user: mockUser },
     });
 

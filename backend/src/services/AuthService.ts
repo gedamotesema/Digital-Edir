@@ -1,5 +1,5 @@
 import bcrypt from 'bcryptjs';
-import jwt from 'jsonwebtoken';
+import * as jwt from 'jsonwebtoken';
 import { UserRepository } from '../repositories/UserRepository.js';
 import { EdirRepository } from '../repositories/EdirRepository.js';
 import { MemberRepository } from '../repositories/MemberRepository.js';

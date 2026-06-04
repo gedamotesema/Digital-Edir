@@ -9,6 +9,12 @@ export class MemberService {
   ) {}
 
   async createMember(data: any, edirId: string): Promise<Member> {
+    // Check if email already exists
+    const existingMember = await this.memberRepository.findByEmail(data.email);
+    if (existingMember) {
+      throw new Error('Email already registered');
+    }
+
     const member = new Member(
       null,
       data.firstName,

@@ -2,7 +2,7 @@
  * Member Domain Entity Unit Tests
  */
 
-import { Member } from '../../../src/domain/Member.js';
+import { Member, MemberStatus } from '../../../src/domain/Member.js';
 
 describe('Member Domain Entity', () => {
   describe('constructor', () => {
@@ -11,23 +11,27 @@ describe('Member Domain Entity', () => {
         'test-id',
         'John',
         'Doe',
-        'john@example.com',
         '+251911111111',
+        'john@example.com',
+        MemberStatus.ACTIVE,
         'test-edir-id',
         new Date('2024-01-01'),
-        'ACTIVE',
-        100,
+        undefined,
+        undefined,
+        undefined,
+        [],
         new Date(),
-        new Date()
+        new Date(),
+        100
       );
 
       expect(member.id).toBe('test-id');
       expect(member.firstName).toBe('John');
       expect(member.lastName).toBe('Doe');
-      expect(member.email).toBe('john@example.com');
       expect(member.phone).toBe('+251911111111');
+      expect(member.email).toBe('john@example.com');
+      expect(member.status).toBe(MemberStatus.ACTIVE);
       expect(member.edirId).toBe('test-edir-id');
-      expect(member.status).toBe('ACTIVE');
       expect(member.monthlyContribution).toBe(100);
     });
 
@@ -40,15 +44,18 @@ describe('Member Domain Entity', () => {
         'test-id',
         'John',
         'Doe',
-        'john@example.com',
         '+251911111111',
+        'john@example.com',
+        MemberStatus.ACTIVE,
         'test-edir-id',
         new Date('2024-01-01'),
-        'ACTIVE',
-        100,
+        undefined,
+        undefined,
+        undefined,
+        dependents,
         new Date(),
         new Date(),
-        dependents
+        100
       );
 
       expect(member.dependents).toHaveLength(1);
@@ -62,14 +69,18 @@ describe('Member Domain Entity', () => {
         'test-id',
         'John',
         'Doe',
-        'john@example.com',
         '+251911111111',
+        'john@example.com',
+        MemberStatus.ACTIVE,
         'test-edir-id',
         new Date('2024-01-01'),
-        'ACTIVE',
-        100,
+        undefined,
+        undefined,
+        undefined,
+        [],
         new Date(),
-        new Date()
+        new Date(),
+        100
       );
 
       expect(member.getFullName()).toBe('John Doe');
@@ -82,14 +93,18 @@ describe('Member Domain Entity', () => {
         'test-id',
         'John',
         'Doe',
-        'john@example.com',
         '+251911111111',
+        'john@example.com',
+        MemberStatus.ACTIVE,
         'test-edir-id',
         new Date('2024-01-01'),
-        'ACTIVE',
-        100,
+        undefined,
+        undefined,
+        undefined,
+        [],
         new Date(),
-        new Date()
+        new Date(),
+        100
       );
 
       expect(member.canReceiveAid()).toBe(true);
@@ -100,14 +115,18 @@ describe('Member Domain Entity', () => {
         'test-id',
         'John',
         'Doe',
-        'john@example.com',
         '+251911111111',
+        'john@example.com',
+        MemberStatus.INACTIVE,
         'test-edir-id',
         new Date('2024-01-01'),
-        'INACTIVE',
-        100,
+        undefined,
+        undefined,
+        undefined,
+        [],
         new Date(),
-        new Date()
+        new Date(),
+        100
       );
 
       expect(member.canReceiveAid()).toBe(false);
@@ -121,14 +140,18 @@ describe('Member Domain Entity', () => {
         'test-id',
         'John',
         'Doe',
-        'john@example.com',
         '+251911111111',
+        'john@example.com',
+        MemberStatus.ACTIVE,
         'test-edir-id',
         joinDate,
-        'ACTIVE',
-        100,
+        undefined,
+        undefined,
+        undefined,
+        [],
         new Date(),
-        new Date()
+        new Date(),
+        100
       );
 
       const total = member.calculateTotalContributions();

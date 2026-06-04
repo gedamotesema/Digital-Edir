@@ -15,8 +15,13 @@ jest.mock('../../../src/repositories/UserRepository.js');
 jest.mock('../../../src/repositories/EdirRepository.js');
 jest.mock('../../../src/repositories/MemberRepository.js');
 jest.mock('bcryptjs', () => ({
-  hash: jest.fn().mockResolvedValue('hashed-password'),
-  compare: jest.fn(),
+  __esModule: true,
+  default: {
+    hash: jest.fn().mockResolvedValue('hashed-password'),
+    compare: jest.fn().mockImplementation((plain: string, _hash: string) => {
+      return Promise.resolve(plain === 'password123');
+    }),
+  }
 }));
 jest.mock('jsonwebtoken', () => ({
   sign: jest.fn().mockReturnValue('test-token'),
@@ -27,6 +32,8 @@ describe('AuthService', () => {
   let mockUserRepository: jest.Mocked<UserRepository>;
   let mockEdirRepository: jest.Mocked<EdirRepository>;
   let mockMemberRepository: jest.Mocked<MemberRepository>;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  let mockBcrypt: any;
 
   beforeEach(() => {
     mockUserRepository = new UserRepository() as jest.Mocked<UserRepository>;
@@ -41,6 +48,9 @@ describe('AuthService', () => {
 
     jest.clearAllMocks();
     process.env.JWT_SECRET = 'test-secret';
+
+    // Get the mocked bcrypt module for verification
+    mockBcrypt = jest.requireMock('bcryptjs');
   });
 
   describe('register', () => {
@@ -95,9 +105,6 @@ describe('AuthService', () => {
 
       mockUserRepository.findByEmail.mockResolvedValue(user);
 
-      const bcrypt = await import('bcryptjs');
-      (bcrypt.compare as jest.Mock).mockResolvedValue(true);
-
       const result = await authService.login(email, password);
 
       expect(result).toBeDefined();
@@ -119,9 +126,6 @@ describe('AuthService', () => {
       const user = new User('user-id', email, 'hashed-password', 'ADMIN', 'edir-id');
 
       mockUserRepository.findByEmail.mockResolvedValue(user);
-
-      const bcrypt = await import('bcryptjs');
-      (bcrypt.compare as jest.Mock).mockResolvedValue(false);
 
       await expect(
         authService.login(email, 'wrongpassword')

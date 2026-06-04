@@ -45,39 +45,39 @@ export class MemberController {
     try {
       const edirId = req.user!.edirId;
       const member = await this.memberService.createMember(req.body, edirId);
-      res.status(201).json(member);
+      res.status(201).json({ success: true, data: member });
     } catch (error: any) {
-      res.status(400).json({ error: error.message });
+      res.status(400).json({ success: false, error: error.message });
     }
   }
 
   async getById(req: AuthRequest, res: Response) {
     try {
       const member = await this.memberService.getMemberById(req.params.id as string);
-      if (!member) return res.status(404).json({ error: 'Member not found' });
-      res.json(member);
+      if (!member) return res.status(404).json({ success: false, error: 'Member not found' });
+      res.json({ success: true, data: member });
     } catch (error: any) {
-      res.status(500).json({ error: error.message });
+      res.status(500).json({ success: false, error: error.message });
     }
   }
 
   async update(req: AuthRequest, res: Response) {
     try {
       const member = await this.memberService.updateMember(req.params.id as string, req.body);
-      res.json(member);
+      res.json({ success: true, data: member });
     } catch (error: any) {
       const status = error.message === 'Member not found' ? 404 : 400;
-      res.status(status).json({ error: error.message });
+      res.status(status).json({ success: false, error: error.message });
     }
   }
 
   async delete(req: AuthRequest, res: Response) {
     try {
       const success = await this.memberService.deleteMember(req.params.id as string);
-      if (!success) return res.status(404).json({ error: 'Member not found' });
-      res.status(204).send();
+      if (!success) return res.status(404).json({ success: false, error: 'Member not found' });
+      res.status(200).json({ success: true, message: 'Member deleted successfully' });
     } catch (error: any) {
-      res.status(500).json({ error: error.message });
+      res.status(500).json({ success: false, error: error.message });
     }
   }
 

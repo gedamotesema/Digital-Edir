@@ -10,19 +10,22 @@ export class AuthController {
       if (!edirName) throw new Error('edirName is required');
       const result = await this.authService.register(email, password, edirName, location, contact);
       res.status(201).json({
-        user: result.user.toJSON(),
-        token: result.token,
+        success: true,
+        data: {
+          user: result.user.toJSON(),
+          token: result.token,
+        }
       });
     } catch (error: any) {
       console.error('[AuthController] Registration failed:', error);
       if (error?.code === 11000) {
-        res.status(400).json({ error: 'Email already registered' });
+        res.status(400).json({ success: false, error: 'Email already registered' });
         return;
       }
       const message =
         error?.message ||
         (typeof error === 'string' ? error : 'Registration failed');
-      res.status(400).json({ error: message });
+      res.status(400).json({ success: false, error: message });
     }
   }
 
@@ -31,11 +34,14 @@ export class AuthController {
       const { email, password } = req.body;
       const result = await this.authService.login(email, password);
       res.json({
-        user: result.user.toJSON(),
-        token: result.token,
+        success: true,
+        data: {
+          user: result.user.toJSON(),
+          token: result.token,
+        }
       });
     } catch (error: any) {
-      res.status(401).json({ error: error.message });
+      res.status(401).json({ success: false, error: error.message });
     }
   }
 }

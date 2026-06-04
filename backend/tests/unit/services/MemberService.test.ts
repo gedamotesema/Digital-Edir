@@ -4,10 +4,24 @@
 
 import { MemberService } from '../../../src/services/MemberService.js';
 import { MemberRepository } from '../../../src/repositories/MemberRepository.js';
-import { Member } from '../../../src/domain/Member.js';
+import { Member, MemberStatus } from '../../../src/domain/Member.js';
 
 // Mock the repository
-jest.mock('../../../src/repositories/MemberRepository.js');
+jest.mock('../../../src/repositories/MemberRepository.js', () => {
+  return {
+    MemberRepository: jest.fn().mockImplementation(() => ({
+      create: jest.fn(),
+      save: jest.fn(),
+      findById: jest.fn(),
+      findByEmail: jest.fn(),
+      findAll: jest.fn(),
+      update: jest.fn(),
+      delete: jest.fn(),
+      deleteById: jest.fn(),
+      addDependent: jest.fn(),
+    })),
+  };
+});
 
 describe('MemberService', () => {
   let memberService: MemberService;
@@ -33,24 +47,28 @@ describe('MemberService', () => {
         'new-id',
         memberData.firstName,
         memberData.lastName,
-        memberData.email,
         memberData.phone,
+        memberData.email,
+        MemberStatus.ACTIVE,
         memberData.edirId,
         new Date(),
-        'ACTIVE',
-        memberData.monthlyContribution,
+        undefined,
+        undefined,
+        undefined,
+        [],
         new Date(),
-        new Date()
+        new Date(),
+        memberData.monthlyContribution
       );
 
-      mockMemberRepository.create.mockResolvedValue(expectedMember);
+      mockMemberRepository.save.mockResolvedValue(expectedMember);
 
       const result = await memberService.createMember(memberData);
 
       expect(result).toBeDefined();
       expect(result.firstName).toBe(memberData.firstName);
       expect(result.email).toBe(memberData.email);
-      expect(mockMemberRepository.create).toHaveBeenCalledWith(expect.any(Member));
+      expect(mockMemberRepository.save).toHaveBeenCalledWith(expect.any(Member));
     });
 
     it('should throw error if email already exists', async () => {
@@ -68,14 +86,18 @@ describe('MemberService', () => {
           'existing-id',
           'Existing',
           'User',
-          'existing@example.com',
           '+251922222222',
+          'existing@example.com',
+          MemberStatus.ACTIVE,
           'edir-id',
           new Date(),
-          'ACTIVE',
-          100,
+          undefined,
+          undefined,
+          undefined,
+          [],
           new Date(),
-          new Date()
+          new Date(),
+          100
         )
       );
 
@@ -86,8 +108,8 @@ describe('MemberService', () => {
   describe('getAllMembers', () => {
     it('should return paginated members', async () => {
       const mockMembers = [
-        new Member('1', 'John', 'Doe', 'john@example.com', '+251911111111', 'edir-id', new Date(), 'ACTIVE', 100, new Date(), new Date()),
-        new Member('2', 'Jane', 'Doe', 'jane@example.com', '+251922222222', 'edir-id', new Date(), 'ACTIVE', 100, new Date(), new Date()),
+        new Member('1', 'John', 'Doe', '+251911111111', 'john@example.com', MemberStatus.ACTIVE, 'edir-id', new Date(), undefined, undefined, undefined, [], new Date(), new Date(), 100),
+        new Member('2', 'Jane', 'Doe', '+251922222222', 'jane@example.com', MemberStatus.ACTIVE, 'edir-id', new Date(), undefined, undefined, undefined, [], new Date(), new Date(), 100),
       ];
 
       mockMemberRepository.findAll.mockResolvedValue({
@@ -127,14 +149,18 @@ describe('MemberService', () => {
         'member-id',
         'John',
         'Doe',
-        'john@example.com',
         '+251911111111',
+        'john@example.com',
+        MemberStatus.ACTIVE,
         'edir-id',
         new Date(),
-        'ACTIVE',
-        100,
+        undefined,
+        undefined,
+        undefined,
+        [],
         new Date(),
-        new Date()
+        new Date(),
+        100
       );
 
       mockMemberRepository.findById.mockResolvedValue(mockMember);
@@ -160,45 +186,49 @@ describe('MemberService', () => {
         'member-id',
         'John',
         'Doe',
-        'john@example.com',
         '+251911111111',
+        'john@example.com',
+        MemberStatus.ACTIVE,
         'edir-id',
         new Date(),
-        'ACTIVE',
-        100,
+        undefined,
+        undefined,
+        undefined,
+        [],
         new Date(),
-        new Date()
+        new Date(),
+        100
       );
 
       mockMemberRepository.findById.mockResolvedValue(existingMember);
-      mockMemberRepository.update.mockResolvedValue({
+      mockMemberRepository.save.mockResolvedValue({
         ...existingMember,
         firstName: 'Jane',
       } as Member);
 
-      const result = await memberService.updateMember('member-id', 'edir-id', { firstName: 'Jane' });
+      const result = await memberService.updateMember('member-id', { firstName: 'Jane' });
 
       expect(result).toBeDefined();
-      expect(mockMemberRepository.update).toHaveBeenCalled();
+      expect(mockMemberRepository.save).toHaveBeenCalled();
     });
 
     it('should throw error for non-existent member', async () => {
       mockMemberRepository.findById.mockResolvedValue(null);
 
       await expect(
-        memberService.updateMember('non-existent', 'edir-id', { firstName: 'Jane' })
+        memberService.updateMember('non-existent', { firstName: 'Jane' })
       ).rejects.toThrow('Member not found');
     });
   });
 
   describe('deleteMember', () => {
     it('should delete member successfully', async () => {
-      mockMemberRepository.delete.mockResolvedValue(true);
+      mockMemberRepository.deleteById.mockResolvedValue(true);
 
-      const result = await memberService.deleteMember('member-id', 'edir-id');
+      const result = await memberService.deleteMember('member-id');
 
       expect(result).toBe(true);
-      expect(mockMemberRepository.delete).toHaveBeenCalledWith('member-id', 'edir-id');
+      expect(mockMemberRepository.deleteById).toHaveBeenCalledWith('member-id');
     });
   });
 
@@ -208,24 +238,27 @@ describe('MemberService', () => {
         'member-id',
         'John',
         'Doe',
-        'john@example.com',
         '+251911111111',
+        'john@example.com',
+        MemberStatus.ACTIVE,
         'edir-id',
         new Date(),
-        'ACTIVE',
-        100,
+        undefined,
+        undefined,
+        undefined,
+        [],
         new Date(),
         new Date(),
-        []
+        100
       );
 
       mockMemberRepository.findById.mockResolvedValue(member);
-      mockMemberRepository.addDependent.mockResolvedValue({
+      mockMemberRepository.save.mockResolvedValue({
         ...member,
         dependents: [{ name: 'Spouse', relationship: 'SPOUSE', dob: new Date('1990-01-01') }],
       } as Member);
 
-      const result = await memberService.addDependent('member-id', 'edir-id', {
+      const result = await memberService.addDependent('member-id', {
         name: 'Spouse',
         relationship: 'SPOUSE',
         dob: new Date('1990-01-01'),
@@ -233,7 +266,7 @@ describe('MemberService', () => {
 
       expect(result).toBeDefined();
       expect(result.dependents).toHaveLength(1);
-      expect(mockMemberRepository.addDependent).toHaveBeenCalled();
+      expect(mockMemberRepository.save).toHaveBeenCalled();
     });
   });
 });

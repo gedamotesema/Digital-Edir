@@ -26,6 +26,26 @@ export class FuneralCase {
     return this.status === CaseStatus.CLOSED;
   }
 
+  public disburse(amount: number, description: string, paymentMethod: string): void {
+    this.amountDisbursed += amount;
+    this.disbursements.push({
+      amount,
+      description,
+      paymentMethod,
+      date: new Date()
+    });
+    this.updatedAt = new Date();
+  }
+
+  public close(): void {
+    this.status = CaseStatus.CLOSED;
+    this.updatedAt = new Date();
+  }
+
+  public canDisburse(): boolean {
+    return this.status !== CaseStatus.CLOSED;
+  }
+
   public toJSON() {
     return {
       id: this.id,

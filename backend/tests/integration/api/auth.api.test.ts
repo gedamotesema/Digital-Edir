@@ -47,7 +47,7 @@ describe('Auth API', () => {
       };
 
       (authService.register as jest.Mock).mockResolvedValue({
-        user: mockUser,
+        user: { ...mockUser, toJSON: () => mockUser },
         token: 'jwt-token',
       });
 
@@ -110,7 +110,7 @@ describe('Auth API', () => {
       };
 
       (authService.login as jest.Mock).mockResolvedValue({
-        user: mockUser,
+        user: { ...mockUser, toJSON: () => mockUser },
         token: 'jwt-token',
       });
 

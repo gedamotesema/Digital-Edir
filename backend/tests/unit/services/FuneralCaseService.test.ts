@@ -10,9 +10,32 @@ import { FuneralCase, CaseStatus } from '../../../src/domain/FuneralCase.js';
 import { Member } from '../../../src/domain/Member.js';
 
 // Mock repositories
-jest.mock('../../../src/repositories/FuneralCaseRepository.js');
-jest.mock('../../../src/repositories/MemberRepository.js');
-jest.mock('../../../src/repositories/ContributionRepository.js');
+jest.mock('../../../src/repositories/FuneralCaseRepository.js', () => {
+  return {
+    FuneralCaseRepository: jest.fn().mockImplementation(() => ({
+      create: jest.fn(),
+      save: jest.fn(),
+      findById: jest.fn(),
+      findAll: jest.fn(),
+      update: jest.fn(),
+    })),
+  };
+});
+jest.mock('../../../src/repositories/MemberRepository.js', () => {
+  return {
+    MemberRepository: jest.fn().mockImplementation(() => ({
+      findById: jest.fn(),
+    })),
+  };
+});
+jest.mock('../../../src/repositories/ContributionRepository.js', () => {
+  return {
+    ContributionRepository: jest.fn().mockImplementation(() => ({
+      getGlobalTotal: jest.fn(),
+      deductFunds: jest.fn(),
+    })),
+  };
+});
 
 describe('FuneralCaseService', () => {
   let funeralCaseService: FuneralCaseService;
@@ -66,14 +89,14 @@ describe('FuneralCaseService', () => {
         new Date()
       );
 
-      mockFuneralCaseRepository.create.mockResolvedValue(expectedCase);
+      mockFuneralCaseRepository.save.mockResolvedValue(expectedCase);
 
       const result = await funeralCaseService.openCase(caseData);
 
       expect(result).toBeDefined();
       expect(result.deceasedType).toBe('MEMBER');
       expect(result.status).toBe(CaseStatus.OPEN);
-      expect(mockFuneralCaseRepository.create).toHaveBeenCalled();
+      expect(mockFuneralCaseRepository.save).toHaveBeenCalled();
     });
 
     it('should create a funeral case for dependent', async () => {
@@ -122,7 +145,7 @@ describe('FuneralCaseService', () => {
         new Date()
       );
 
-      mockFuneralCaseRepository.create.mockResolvedValue(expectedCase);
+      mockFuneralCaseRepository.save.mockResolvedValue(expectedCase);
 
       const result = await funeralCaseService.openCase(caseData);
 
@@ -172,7 +195,8 @@ describe('FuneralCaseService', () => {
       mockContributionRepository.deductFunds.mockResolvedValue(true);
 
       const updatedCase = { ...funeralCase, amountDisbursed: 5000 };
-      mockFuneralCaseRepository.update.mockResolvedValue(updatedCase as FuneralCase);
+      mockContributionRepository.getGlobalTotal.mockResolvedValue(10000);
+      mockFuneralCaseRepository.save.mockResolvedValue(updatedCase as FuneralCase);
 
       const result = await funeralCaseService.disburseFunds(
         'case-id',
@@ -183,8 +207,8 @@ describe('FuneralCaseService', () => {
       );
 
       expect(result).toBeDefined();
-      expect(mockContributionRepository.deductFunds).toHaveBeenCalledWith('edir-id', 5000);
-      expect(mockFuneralCaseRepository.update).toHaveBeenCalled();
+      expect(mockContributionRepository.deductFunds).toHaveBeenCalledWith(5000, 'Test disbursement', 'edir-id', 'case-id');
+      expect(mockFuneralCaseRepository.save).toHaveBeenCalled();
     });
 
     it('should throw error if case is closed', async () => {
@@ -231,6 +255,7 @@ describe('FuneralCaseService', () => {
       );
 
       mockFuneralCaseRepository.findById.mockResolvedValue(funeralCase);
+      mockContributionRepository.getGlobalTotal.mockResolvedValue(10000);
       mockContributionRepository.deductFunds.mockRejectedValue(new Error('Insufficient funds'));
 
       await expect(
@@ -277,7 +302,7 @@ describe('FuneralCaseService', () => {
       mockFuneralCaseRepository.findById.mockResolvedValue(funeralCase);
 
       const closedCase = { ...funeralCase, status: CaseStatus.CLOSED };
-      mockFuneralCaseRepository.update.mockResolvedValue(closedCase as FuneralCase);
+      mockFuneralCaseRepository.save.mockResolvedValue(closedCase as FuneralCase);
 
       const result = await funeralCaseService.closeCase('case-id', 'edir-id');
 
