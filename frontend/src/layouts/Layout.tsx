@@ -23,7 +23,7 @@ interface LayoutProps {
 const Layout: React.FC<LayoutProps> = ({ children }) => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [user, setUser] = useState<any>(null);
-  const [notificationCount, setNotificationCount] = useState(0);
+  const [notificationCount] = useState(0);
   const location = useLocation();
   const navigate = useNavigate();
 

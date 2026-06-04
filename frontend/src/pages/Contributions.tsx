@@ -8,7 +8,6 @@ import {
   ChevronLeft,
   ChevronRight,
   Calendar,
-  User,
   CheckCircle,
   Clock,
   ArrowUpRight,

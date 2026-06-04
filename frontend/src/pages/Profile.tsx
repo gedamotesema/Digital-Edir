@@ -6,7 +6,6 @@ import {
   Mail,
   Shield,
   LogOut,
-  Edit3,
   Wallet,
   Briefcase,
   Users,

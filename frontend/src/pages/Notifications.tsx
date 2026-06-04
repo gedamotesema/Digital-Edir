@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Bell, CheckCircle, AlertCircle, Info, Clock, Trash2, CheckCheck } from 'lucide-react';
+import { Bell, CheckCircle, AlertCircle, Info, Clock, CheckCheck } from 'lucide-react';
 import { Card, Button } from '../components/UI';
 import client from '../api/client';
 

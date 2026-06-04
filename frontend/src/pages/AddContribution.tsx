@@ -10,7 +10,7 @@ import {
   CheckCircle,
   AlertCircle,
 } from 'lucide-react';
-import { Card, Button, Input } from '../components/UI';
+import { Card, Button } from '../components/UI';
 import client from '../api/client';
 
 interface Member {
@@ -23,7 +23,7 @@ interface Member {
 const AddContribution: React.FC = () => {
   const navigate = useNavigate();
   const [members, setMembers] = useState<Member[]>([]);
-  const [loading, setLoading] = useState(false);
+
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [formData, setFormData] = useState({

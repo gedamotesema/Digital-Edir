@@ -1,8 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import { useNavigate } from 'react-router-dom';
+
 import {
-  ClipboardCheck,
   Users,
   Calendar,
   CheckCircle,
@@ -19,14 +18,9 @@ interface Member {
   lastName: string;
 }
 
-interface AttendanceRecord {
-  _id?: string;
-  memberId: string;
-  attended: boolean;
-}
 
 const Attendance: React.FC = () => {
-  const navigate = useNavigate();
+
   const [members, setMembers] = useState<Member[]>([]);
   const [attendance, setAttendance] = useState<Record<string, boolean>>({});
   const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split('T')[0]);
@@ -34,7 +28,7 @@ const Attendance: React.FC = () => {
   const [cases, setCases] = useState<Array<{ id: string; memberId: { firstName: string; lastName: string } }>>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [stats, setStats] = useState({ total: 0, present: 0, absent: 0 });
+
 
   useEffect(() => {
     fetchMembers();
@@ -97,12 +91,6 @@ const Attendance: React.FC = () => {
   const toggleAttendance = (memberId: string) => {
     setAttendance((prev) => {
       const updated = { ...prev, [memberId]: !prev[memberId] };
-      const present = Object.values(updated).filter(Boolean).length;
-      setStats({
-        total: members.length,
-        present,
-        absent: members.length - present,
-      });
       return updated;
     });
   };

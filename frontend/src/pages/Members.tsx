@@ -13,7 +13,7 @@ import {
   Mail,
   AlertCircle,
 } from 'lucide-react';
-import { Card, Button, Input } from '../components/UI';
+import { Card, Button } from '../components/UI';
 import client from '../api/client';
 
 interface Member {
